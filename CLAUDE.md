@@ -45,9 +45,21 @@ make icons                        # macOS: regenerate assets/ icons from assets/
 ### Platform prerequisites
 - **macOS**: Xcode Command Line Tools only (also provides `swift`, `sips`, `iconutil`, `qlmanage`).
 - **Windows**: MSVC toolchain (`rustup default stable-msvc`).
-- **Linux**: Vulkan or GL drivers, X11/Wayland libs, fontconfig, and an XDG desktop portal for file
-  dialogs. Debian/Ubuntu:
-  `sudo apt install libx11-dev libxkbcommon-dev libwayland-dev libfontconfig1-dev xdg-desktop-portal-gtk`.
+- **Linux build**: only Rust + a C toolchain/linker (`build-essential`). **No `-dev` packages:**
+  `wayland-sys` and `yeslogic-fontconfig-sys` are built with their `dlopen` features (pulled in by eframe/
+  fontique), so their build scripts skip `pkg-config`. winit dlopens X11/xkbcommon too. Re-check with
+  `cargo tree --target x86_64-unknown-linux-gnu -e features -i wayland-sys` if dependencies change.
+- **Linux runtime**: Wayland or X11, xkbcommon, fontconfig, Vulkan/GL driver, and an XDG desktop portal for
+  rfd's file dialogs (all present on normal desktops).
+- **Windows runtime quirk**: the release exe uses the GUI subsystem, so `--help`/`--version` output isn't
+  visible in a console (would need `AttachConsole(ATTACH_PARENT_PROCESS)`). Terminals don't wait for GUI
+  apps, so `mdview .` returns immediately without a launcher script.
+- **Backend choice (wgpu)**: all of Vulkan, DX12, Metal and GL are compiled in. wgpu registers them in
+  that order and stable-sorts adapters by device type for the power preference (egui default:
+  HighPerformance), so Windows with NVIDIA/AMD picks **Vulkan on the discrete GPU**, falling back to DX12
+  then GL. Overrides: `WGPU_BACKEND`, `WGPU_POWER_PREF`, `MDVIEW_RENDERER=glow`.
+- Settings dir: macOS `~/Library/Application Support/mdview/`, Linux `~/.config/mdview/`, Windows
+  `%APPDATA%\mdview\config\` (`directories::ProjectDirs::from("", "", "mdview")`).
 - MSRV: Rust 1.95 (set by egui/eframe 0.37; `rust-version` in Cargo.toml). Developed on 1.99.
 
 ## Decisions made with the user (don't silently reverse these)

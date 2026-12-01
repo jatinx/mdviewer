@@ -17,27 +17,48 @@ All shortcuts: **Help → Keyboard Shortcuts** (Cmd+/ or F1).
 
 ## Install
 
-You need [Rust](https://rustup.rs) 1.95 or newer.
+mdview is built from source with [Rust](https://rustup.rs) **1.95 or newer** (`rustup update` to upgrade).
+Status: developed and used daily on macOS. The Windows and Linux steps below follow from the
+dependency tree but haven't been run on those systems yet.
 
-**macOS**
+### macOS
+Prerequisite: Xcode Command Line Tools (`xcode-select --install`).
 ```sh
 make install
 ```
-This installs `/Applications/mdview.app` and an `mdview` terminal command. Run it again to update;
+Installs `/Applications/mdview.app` and an `mdview` terminal command. Run it again to update;
 `make uninstall` removes both.
 
-**Linux**
-```sh
-make install      # ~/.local/bin/mdview plus an applications-menu entry
-```
-You also need an XDG desktop portal for file dialogs and Vulkan or OpenGL drivers. On Debian/Ubuntu:
-`sudo apt install libx11-dev libxkbcommon-dev libwayland-dev libfontconfig1-dev xdg-desktop-portal-gtk`.
+### Windows (10 or 11)
+1. Install Rust with [rustup-init.exe](https://rustup.rs). When it says the MSVC build tools are missing,
+   accept its offer to install **Visual Studio Build Tools** (the "Desktop development with C++" workload).
+2. Get the source (e.g. `git clone`, or download the folder) and in PowerShell, inside it, run:
+   ```powershell
+   cargo build --release
+   ```
+3. The app is `target\release\mdview.exe`, a single file. Copy it to a folder of your choice (e.g.
+   `%LOCALAPPDATA%\Programs\mdview\`). To use `mdview .` from a terminal, add that folder to your user
+   `PATH`. For the Start menu, right-click the exe and choose *Pin to Start*.
 
-**Windows**
-```sh
-cargo build --release
-```
-Then copy `target\release\mdview.exe` wherever you like.
+There's no make target and no installer on Windows. To update, rebuild and copy the exe again.
+
+### Linux
+1. Install Rust (`curl https://sh.rustup.rs -sSf | sh`) and a C toolchain/linker:
+   - Debian/Ubuntu: `sudo apt install build-essential`
+   - Fedora: `sudo dnf install gcc`
+   - Arch: `sudo pacman -S base-devel`
+
+   No `-dev` library packages are needed: the system libraries mdview uses are loaded at runtime.
+2. In the source folder:
+   ```sh
+   make install      # ~/.local/bin/mdview, an applications-menu entry and icon
+   ```
+   Make sure `~/.local/bin` is on your `PATH`. `make uninstall` removes everything it added.
+
+At runtime mdview needs what any desktop already has: Wayland or X11, xkbcommon, fontconfig, a Vulkan or
+OpenGL driver, and an **XDG desktop portal** for the Open/Save dialogs. On a minimal install that lacks them
+(Debian/Ubuntu names):
+`sudo apt install libxkbcommon-x11-0 libfontconfig1 libvulkan1 mesa-vulkan-drivers xdg-desktop-portal-gtk`.
 
 ## Use from the terminal
 ```sh
@@ -45,11 +66,24 @@ mdview .                 # open the current folder
 mdview notes.md todo.md  # open files as tabs (a new file name opens an empty tab, created on save)
 mdview --help
 ```
+The terminal is free again immediately. On Windows, `--help`/`--version` print nothing, because the app is
+a windowed program with no console.
 
-## Troubleshooting
-- **Blank window or crash at start on an old GPU or VM:** run with `MDVIEW_RENDERER=glow` to use OpenGL.
-- **Settings and crash log:** paths are shown in **Help → About**. If the settings file ever becomes
-  unreadable, it's reset and the old copy is kept as `config.json.bad`.
+## Settings, crash log, troubleshooting
+| | Settings & crash log folder |
+|---|---|
+| macOS | `~/Library/Application Support/mdview/` |
+| Linux | `~/.config/mdview/` |
+| Windows | `%APPDATA%\mdview\config\` |
+
+The exact paths are also in **Help → About**. If `config.json` ever becomes unreadable it's reset, and the
+old copy is kept as `config.json.bad`. If mdview crashes, details are appended to `crash.log`.
+
+- **Blank window or crash at start (old GPU, VM, remote desktop):** use OpenGL instead of the default
+  renderer: `MDVIEW_RENDERER=glow mdview` (PowerShell: `$env:MDVIEW_RENDERER="glow"; .\mdview.exe`).
+- **Pick a different graphics API or GPU:** `WGPU_BACKEND=dx12` (or `vulkan`) and `WGPU_POWER_PREF=low`
+  (integrated GPU) are honoured.
+- **Linux: Open/Save dialogs don't appear:** install an XDG desktop portal (see above).
 
 ## Development
 See [CLAUDE.md](CLAUDE.md) for architecture, design decisions and how to test changes.
