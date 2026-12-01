@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- mdview app icon. Rendered to PNG/ICNS by scripts/make-icons.sh (macOS). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4a66"/>
+      <stop offset="1" stop-color="#1f2737"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS icon grid: 824px rounded square centred in 1024 -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <!-- Markdown mark: M + down arrow -->
+  <path fill="#f2f4f8" d="
+    M 197 692 V 332 H 297 L 397 457 L 497 332 H 597 V 692 H 497 V 486 L 397 611 L 297 486 V 692 Z
+    M 727 692 L 627 552 H 677 V 332 H 777 V 552 H 827 Z"/>
+</svg>

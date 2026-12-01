@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=mdview
+GenericName=Markdown Editor
+Comment=Lightweight Markdown reader and editor
+Exec=@BIN@ %F
+Icon=mdview
+Terminal=false
+Categories=Utility;TextEditor;Development;
+MimeType=text/markdown;text/x-markdown;text/plain;
+StartupWMClass=mdview

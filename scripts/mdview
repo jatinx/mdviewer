@@ -1,0 +1,18 @@
+#!/bin/sh
+# Terminal launcher: `mdview .`, `mdview notes.md other.md`, or just `mdview`.
+# Starts the app detached so the terminal is free immediately.
+# Relative paths work because the app inherits this shell's working directory.
+# `make install` rewrites BIN to the installed location.
+BIN="/Applications/mdview.app/Contents/MacOS/mdview"
+if [ ! -x "$BIN" ]; then
+    echo "mdview: $BIN not found. Run \`make install\` in the mdview source folder." >&2
+    exit 1
+fi
+# Informational flags print to the terminal, so run those in the foreground.
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help|-V|--version) exec "$BIN" "$@" ;;
+        --) break ;;
+    esac
+done
+nohup "$BIN" "$@" >/dev/null 2>&1 &
